@@ -133,6 +133,46 @@ describe("the Home", () => {
     await launcherIs(page, true);
   });
 
+  test("on a touch screen, behind a View, opens and closes the drawer with a menu button", async () => {
+    const page = await host.newPage({ touch: true });
+    await dropFile(page, "Notes.zip", await zipExample("notes"));
+    await page.getByRole("dialog", { name: "Install Notes?" }).getByRole("button", { name: "Accept and install" }).click();
+    await page.locator("iframe[title='Notes']").waitFor();
+    await launcherIs(page, false);
+
+    const menu = page.getByRole("button", { name: "Launcher menu" });
+    assert.equal(await menu.getAttribute("aria-expanded"), "false");
+    await menu.tap();
+    await launcherIs(page, true);
+    assert.equal(await menu.getAttribute("aria-expanded"), "true");
+    await menu.tap();
+    await launcherIs(page, false);
+
+    await menu.tap();
+    await launcherIs(page, true);
+    // A tap beside the drawer closes it.
+    await page.touchscreen.tap(380, 400);
+    await launcherIs(page, false);
+
+    await menu.tap();
+    await page.getByRole("navigation", { name: "Launcher" }).getByRole("button", { name: "Tessello" }).tap();
+    await page.getByRole("list", { name: "Widgets" }).waitFor();
+    assert.equal(await menu.isVisible(), false, "the Home keeps the Launcher in the page, without the menu button");
+    await page.getByRole("navigation", { name: "Launcher" }).getByRole("button", { name: "Notes", exact: true }).tap();
+    await page.locator("iframe[title='Notes']").waitFor();
+    // Choosing a Module closes the drawer.
+    await launcherIs(page, false);
+    assert.equal(await menu.getAttribute("aria-expanded"), "false");
+  });
+
+  test("shows no menu button to a mouse, which reveals the drawer near the left edge", async () => {
+    const page = await host.newPage();
+    await install(page, "Notes", await zipExample("notes"));
+    await (await showLauncher(page)).getByRole("button", { name: "Notes", exact: true }).click();
+    await page.locator("iframe[title='Notes']").waitFor();
+    assert.equal(await page.getByRole("button", { name: "Launcher menu" }).isVisible(), false);
+  });
+
   test("keeps module names readable and About buttons compact in the open drawer", async () => {
     for (const width of [1280, 390]) {
       const page = await host.newPage();

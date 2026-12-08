@@ -958,8 +958,10 @@ dialog code,
 /*
  * Behind a View, the Launcher slides out to the left: it comes back while the pointer is near the left edge of the
  * page or over it, or while the keyboard moves in it. The edge lies above the View, whose iframe takes the pointer.
+ * A touch screen has no hover: a menu button opens it instead, and the edge becomes a veil a tap closes it with.
  */
-.launcher-edge {
+.launcher-edge,
+.launcher-menu {
   display: none;
 }
 
@@ -990,11 +992,50 @@ body.drawer .launcher {
   transition: transform 0.2s ease;
 }
 
-body.drawer .launcher-edge:hover + .launcher,
-body.drawer .launcher:hover,
-body.drawer .launcher:has(:focus-visible) {
+/* Only a real hover: a touch screen keeps a tapped element hovered, which would hold the drawer open. */
+@media (hover: hover) {
+  body.drawer .launcher-edge:hover + .launcher,
+  body.drawer .launcher:hover {
+    transform: none;
+    box-shadow: 0 0 1.5rem rgb(0 0 0 / 0.2);
+  }
+}
+
+body.drawer .launcher:has(:focus-visible),
+body.drawer.drawer-open .launcher-edge + .launcher {
   transform: none;
   box-shadow: 0 0 1.5rem rgb(0 0 0 / 0.2);
+}
+
+@media (hover: none) {
+  body.drawer .launcher-menu {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    left: calc(0.75rem + env(safe-area-inset-left));
+    bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    z-index: 3;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow), 0 2px 8px rgb(0 0 0 / 0.15);
+    transition: left 0.2s ease;
+  }
+
+  /* Open, the button moves beside the drawer, so it never covers the drawer's own buttons. */
+  body.drawer.drawer-open .launcher-menu {
+    left: calc(14rem + 0.75rem + env(safe-area-inset-left));
+  }
+
+  body.drawer.drawer-open .launcher-edge {
+    width: auto;
+    inset: 0;
+    background: rgb(0 0 0 / 0.3);
+  }
 }
 
 body.drawer .launcher ul {
@@ -1026,5 +1067,5 @@ body.drawer.drawer-dismissed .launcher-edge + .launcher {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body.drawer .launcher, .market-card { transition: none; }
+  body.drawer .launcher, body.drawer .launcher-menu, .market-card { transition: none; }
 }

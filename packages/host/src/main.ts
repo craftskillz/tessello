@@ -57,6 +57,7 @@ const t: Messages = messagesOf(language);
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const gate = byId<HTMLElement>("gate");
 const launcher = byId<HTMLElement>("launcher");
+const launcherMenu = byId<HTMLButtonElement>("launcher-menu");
 const stage = byId<HTMLElement>("stage");
 const home = byId<HTMLElement>("home");
 const homeEmpty = byId<HTMLElement>("home-empty");
@@ -381,7 +382,17 @@ function updateVisibility() {
   current?.surface?.setVisible(pageShown && !current.element.hidden);
   // Behind a View, the Launcher becomes a drawer, shown again near the left edge of the page. The Marketplace screen is
   // the Host's own: the Launcher stays.
-  document.body.classList.toggle("drawer", home.hidden && current?.id !== MARKETPLACE_SCREEN);
+  const drawer = home.hidden && current?.id !== MARKETPLACE_SCREEN;
+  document.body.classList.toggle("drawer", drawer);
+  if (!drawer) setDrawerOpen(false);
+}
+
+
+/** Opens or closes the drawer from its menu button: the way back to the Launcher on a touch screen, which has no hover. */
+function setDrawerOpen(open: boolean) {
+  document.body.classList.toggle("drawer-open", open);
+  if (open) document.body.classList.remove("drawer-dismissed");
+  launcherMenu.setAttribute("aria-expanded", String(open));
 }
 
 function clearStage() {
@@ -1551,7 +1562,11 @@ launcherTools.addEventListener("keydown", (event) => {
 // A choice made with the pointer in the drawer sends it away, until the pointer comes back near the left edge.
 launcher.addEventListener("click", (event) => {
   if (event.detail > 0) document.body.classList.add("drawer-dismissed");
+  setDrawerOpen(false);
 });
+launcherMenu.addEventListener("click", () => setDrawerOpen(!document.body.classList.contains("drawer-open")));
+// On a touch screen, the open drawer lies over a veil: a tap on it, beside the drawer, closes the drawer.
+document.querySelector(".launcher-edge")!.addEventListener("click", () => setDrawerOpen(false));
 launcher.addEventListener("pointerleave", () => document.body.classList.remove("drawer-dismissed"));
 document.querySelector(".launcher-edge")!.addEventListener("pointerenter", () => document.body.classList.remove("drawer-dismissed"));
 byId<HTMLButtonElement>("settings-button").addEventListener("click", showSettings);

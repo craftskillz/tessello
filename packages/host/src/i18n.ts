@@ -23,6 +23,7 @@ const frQuote = (name: string) => `«${NBSP}${name}${NBSP}»`;
 
 const en = {
   launcher: "Launcher",
+  launcherMenu: "Launcher menu",
   launcherManage: "Manage",
   widgets: "Widgets",
   installModule: "Install a Module…",
@@ -296,6 +297,7 @@ export type Messages = typeof en;
 
 const fr: Messages = {
   launcher: "Lanceur",
+  launcherMenu: "Menu du Lanceur",
   launcherManage: "Gérer",
   widgets: "Widgets",
   installModule: "Installer un Module…",
